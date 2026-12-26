@@ -38,8 +38,12 @@ try {
 Write-Host "Files ready in: $Destination"
 Write-Host 'Read PLAN.zh-Hant.md first. For dependency installation, open an elevated PowerShell and run:'
 Write-Host "  Set-Location '$Destination'"
-Write-Host '  .\Bootstrap-Teacher.ps1 -InstallDependencies'
+Write-Host '  powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Bootstrap-Teacher.ps1 -InstallDependencies'
 Write-Host 'After Docker Desktop is running, configure the approved pins with Bootstrap-Teacher.ps1 -Configure.'
 if (-not $SkipPreflight) {
-    & (Join-Path $Destination 'Teacher-Docker.ps1') preflight
+    if (Get-Command 'docker.exe' -CommandType Application -ErrorAction SilentlyContinue) {
+        & (Join-Path $Destination 'Teacher-Docker.ps1') preflight
+    } else {
+        Write-Host 'docker.exe is not installed yet; skipping preflight. Finish dependency installation first.'
+    }
 }
