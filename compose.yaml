@@ -1,0 +1,43 @@
+name: jev-spark-win-teacher-node
+
+services:
+  ollama:
+    # Non-runnable placeholders let status/stop parse this file without image pins.
+    image: ${TEACHER_OLLAMA_IMAGE:-invalid.invalid/ollama:setup-required}
+    gpus: all
+    environment:
+      OLLAMA_HOST: 0.0.0.0:11434
+      OLLAMA_MODELS: /models
+      OLLAMA_NO_CLOUD: "1"
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_MAX_LOADED_MODELS: "1"
+      OLLAMA_MAX_QUEUE: "1"
+      OLLAMA_CONTEXT_LENGTH: "4096"
+    volumes:
+      - models:/models
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: none
+
+  proxy:
+    build:
+      context: .
+      args:
+        PYTHON_IMAGE: ${TEACHER_PYTHON_IMAGE:-invalid.invalid/python:setup-required}
+    environment:
+      CLASSIFY_MODEL: ${TEACHER_MODEL:-qwen3:8b}
+      CLASSIFY_DIGEST: ${TEACHER_MODEL_DIGEST:-}
+      OLLAMA_VERSION_PIN: ${TEACHER_OLLAMA_VERSION:-}
+    ports:
+      - "127.0.0.1:11449:8080"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: none
+    depends_on: [ollama]
+
+volumes:
+  models:
